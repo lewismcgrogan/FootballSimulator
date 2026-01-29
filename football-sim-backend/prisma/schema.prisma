@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Team {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  attack    Int
+  midfield  Int
+  defense   Int
+  createdAt DateTime @default(now())
+
+  // Opposite relation fields (required)
+  homeSimulations Simulation[] @relation("HomeTeam")
+  awaySimulations Simulation[] @relation("AwayTeam")
+}
+
+model Simulation {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  homeTeamId String
+  awayTeamId String
+  homeTeam   Team     @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam   Team     @relation("AwayTeam", fields: [awayTeamId], references: [id])
+
+  // SQLite: store JSON as TEXT
+  homeTactics String
+  awayTactics String
+
+  // Outputs
+  result String
+}

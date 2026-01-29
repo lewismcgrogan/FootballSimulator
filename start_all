@@ -1,0 +1,31 @@
+#!/bin/bash
+
+set -e
+
+echo "⚽ Starting Football Simulator..."
+
+# Start backend
+echo "🔧 Starting backend..."
+cd football-sim-backend
+npm run dev &
+
+BACKEND_PID=$!
+
+# Give backend a moment to boot
+sleep 2
+
+# Start frontend
+echo "🎨 Starting frontend..."
+cd ../football-sim-frontend
+npm run dev &
+
+FRONTEND_PID=$!
+
+echo ""
+echo "✅ Backend running on http://localhost:4000"
+echo "✅ Frontend running on http://localhost:5173"
+echo ""
+echo "Press Ctrl+C to stop everything."
+
+# Wait so Ctrl+C stops both
+wait $BACKEND_PID $FRONTEND_PID
